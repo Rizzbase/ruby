@@ -8,11 +8,14 @@ standard library OpenSSL, so there are no runtime dependencies.
 
 ```ruby
 # Gemfile
-gem "rizzbase", git: "https://github.com/Rizzbase/ruby"
+gem "rizzbase", "~> 0.1"
 ```
 
-RubyGems release is not published yet. Use the GitHub form above until
-then.
+Or direct install:
+
+```sh
+gem install rizzbase
+```
 
 ```ruby
 require "rizzbase"

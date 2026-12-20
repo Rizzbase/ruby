@@ -89,3 +89,4 @@ gem build rizzbase.gemspec
 ## License
 
 MIT. Site: https://rizzbase.tech
+ --- [Website](https://www.rizzbase.tech) · [SDKs](https://www.rizzbase.tech/sdks/) · [Tools](https://www.rizzbase.tech/tools/) · [Electron store guide](https://www.rizzbase.tech/electron-store/)

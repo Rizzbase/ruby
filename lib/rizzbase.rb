@@ -70,9 +70,11 @@ module Rizzbase
     def open(path, passphrase:)
       check_path_pass(path, passphrase)
       raise NotFound, "file not found: #{path}" unless File.file?(path)
-      raise InvalidFormat, "file exceeds 64 MiB limit" if File.size(path) > MAX_FILE_SIZE
+      # Bounded read, a size checked before reading can race a growing file.
+      text = File.open(path, "rb") { |f| f.read(MAX_FILE_SIZE + 1) } || ""
+      raise InvalidFormat, "file exceeds 64 MiB limit" if text.bytesize > MAX_FILE_SIZE
 
-      envelope = decode_brainrot(File.read(path))
+      envelope = decode_brainrot(text)
       plaintext = open_envelope(envelope, passphrase)
       project = parse_project(plaintext)
       new(path, passphrase, project)
@@ -205,7 +207,10 @@ module Rizzbase
 
       tmp = "#{@path}.tmp.#{SecureRandom.hex(8)}"
       begin
-        File.open(tmp, "w", 0o600) { |f| f.write(text) }
+        File.open(tmp, File::WRONLY | File::CREAT | File::EXCL, 0o600) do |f|
+          f.write(text)
+          f.fsync
+        end
         File.chmod(0o600, tmp)
         if create_only
           begin
@@ -216,6 +221,13 @@ module Rizzbase
           File.delete(tmp)
         else
           File.rename(tmp, @path)
+        end
+        begin
+          dir = File.open(File.dirname(@path))
+          dir.fsync
+          dir.close
+        rescue SystemCallError, IOError
+          nil
         end
       ensure
         File.delete(tmp) if File.exist?(tmp)
@@ -228,6 +240,7 @@ module Rizzbase
       raise InvalidArgument, "invalid lobby name" if name.to_s.strip.empty? || name.to_s.length > 256
 
       id = SecureRandom.hex(8)
+      id = SecureRandom.hex(8) while @project["lobbies"].key?(id)
       @project["lobbies"][id] = {
         "id" => id,
         "name" => name.to_s,

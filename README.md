@@ -1,6 +1,10 @@
 # Rizzbase for Ruby
 
+**Build without limits. Own what you build.**
+
 The database that never phones home.
+
+Your database. Your device. Your keys.
 
 Simple Ruby SDK for Rizzbase. One encrypted `.rizz` file on your device.
 No server. No account. No engine binary to install. Pure Ruby on the
